@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GoalFlow</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Mobile-First CSS */
+        :root {
+            --primary: #4A6FFF;
+            --primary-light: #6B8AFF;
+            --primary-dark: #3A5CE8;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --text: #1F2937;
+            --text-light: #6B7280;
+            --bg: #FFFFFF;
+            --bg-light: #F9FAFB;
+            --card-bg: #FFFFFF;
+            --border: #E5E7EB;
+            --shadow: 0 2px 8px rgba(0,0,0,0.05);
+            --shadow-lg: 0 4px 12px rgba(0,0,0,0.08);
+            --radius: 16px;
+            --radius-sm: 12px;
+            --transition: all 0.2s ease;
+        }
+
+        .dark-mode {
+            --primary: #6B8AFF;
+            --primary-light: #8BA4FF;
+            --primary-dark: #5A7AFF;
+            --text: #F9FAFB;
+            --text-light: #D1D5DB;
+            --bg: #111827;
+            --bg-light: #1F2937;
+            --card-bg: #1F2937;
+            --border: #374151;
+            --shadow: 0 2px 8px rgba(0,0,0,0.2);
+            --shadow-lg: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            overflow-x: hidden;
+            touch-action: manipulation;
+            padding-bottom: 80px;
+        }
+
+        /* Header */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--bg);
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Screens */
+        .screen {
+            display: none;
+            padding: 20px;
+            min-height: calc(100vh - 130px);
+        }
+
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Dashboard */
+        .greeting {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 24px 20px;
+            border-radius: var(--radius);
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .greeting h2 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .focus-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .focus-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-light);
+            border-radius: 4px;
+            margin: 16px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--success);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .quote-card {
+            background: var(--bg-light);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+            font-style: italic;
+        }
+
+        /* Goals List */
+        .goals-grid {
+            display: grid;
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .goal-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 18px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .goal-card:active {
+            transform: scale(0.98);
+        }
+
+        .goal-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--primary);
+        }
+
+        .goal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+
+        .goal-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        .goal-reason {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-bottom: 12px;
+        }
+
+        .goal-status {
+            font-size: 0.8rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .active-status {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .completed-status {
+            background: rgba(74, 111, 255, 0.1);
+            color: var(--primary);
+        }
+
+        /* Steps List */
+        .step-item {
+            background: var(--card-bg);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .step-item:active {
+            background: var(--bg-light);
+        }
+
+        .step-checkbox {
+            width: 24px;
+            height: 24px;
+            accent-color: var(--success);
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-title {
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .step-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .step-btn {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 1rem;
+            padding: 8px;
+            border-radius: 8px;
+        }
+
+        .step-btn:active {
+            background: var(--bg-light);
+        }
+
+        /* Form */
+        .form-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .color-options {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            cursor: pointer;
+        }
+
+        .color-option.selected {
+            border-color: var(--text);
+        }
+
+        /* Buttons */
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:active {
+            background: var(--primary-dark);
+            transform: translateY(2px);
+        }
+
+        .btn-small {
+            padding: 10px 20px;
+            font-size: 0.9rem;
+            width: auto;
+        }
+
+        .btn-secondary {
+            background: var(--bg-light);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:active {
+            background: var(--border);
+        }
+
+        /* Floating Button - SMALL & FIXED */
+        .fab {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: var(--shadow-lg);
+            border: none;
+            cursor: pointer;
+            z-index: 90;
+            transition: var(--transition);
+        }
+
+        .fab:active {
+            transform: scale(0.9);
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 0.8rem;
+            padding: 8px 12px;
+            border-radius: 12px;
+            transition: var(--transition);
+        }
+
+        .nav-btn.active {
+            color: var(--primary);
+            background: rgba(74, 111, 255, 0.1);
+        }
+
+        .nav-btn i {
+            font-size: 1.2rem;
+        }
+
+        /* Today View */
+        .today-step {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .today-step:active {
+            background: var(--bg-light);
+        }
+
+        .today-goal {
+            color: var(--primary);
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Progress Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        /* Settings */
+        .settings-item {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .settings-item:active {
+            background: var(--bg-light);
+        }
+
+        /* Step Editor */
+        .editor-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .editor-overlay.active {
+            display: flex;
+        }
+
+        .editor {
+            background: var(--bg);
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .editor-textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 1rem;
+            font-family: inherit;
+            resize: none;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        /* Empty States */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-light);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            color: var(--border);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--primary);
+            color: white;
+            padding: 12px 24px;
+            border-radius: var(--radius-sm);
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast.show {
+            display: flex;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateX(-50%) translateY(20px); opacity: 0; }
+            to { transform: translateX(-50%) translateY(0); opacity: 1; }
+        }
+
+        /* Responsive */
+        @media (min-width: 768px) {
+            body {
+                max-width: 768px;
+                margin: 0 auto;
+                border-left: 1px solid var(--border);
+                border-right: 1px solid var(--border);
+            }
+        }
+
+        /* Utility */
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .mt-1 { margin-top: 8px; }
+        .mt-2 { margin-top: 16px; }
+        .mb-1 { margin-bottom: 8px; }
+        .mb-2 { margin-bottom: 16px; }
+        .flex { display: flex; }
+        .justify-between { justify-content: space-between; }
+        .items-center { align-items: center; }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1><i class="fas fa-bullseye"></i> GoalFlow</h1>
+        <div>
+            <label style="display: flex; align-items: center; gap: 8px;">
+                <input type="checkbox" id="themeToggle" style="display: none;">
+                <div style="width: 40px; height: 24px; background: var(--border); border-radius: 12px; position: relative; cursor: pointer;">
+                    <div style="position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: white; border-radius: 50%; transition: var(--transition);"></div>
+                </div>
+            </label>
+        </div>
+    </div>
+
+    <!-- Screens -->
+    <div id="dashboard" class="screen active">
+        <div class="greeting">
+            <h2 id="greeting">Good Morning</h2>
+            <div id="currentDate">Loading date...</div>
+        </div>
+
+        <div class="focus-card">
+            <h3><i class="fas fa-crosshairs"></i> Today's Focus</h3>
+            <div id="focusGoal">
+                <div class="goal-title">Welcome to GoalFlow</div>
+                <div style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 16px;">
+                    Create your first goal to get started
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                <span>Overall Progress</span>
+                <span id="overallProgress">0%</span>
+            </div>
+            <button class="btn" id="createGoalBtn">
+                <i class="fas fa-plus"></i> Create New Goal
+            </button>
+        </div>
+
+        <div class="quote-card">
+            <p id="motivationalQuote">"The secret of getting ahead is getting started."</p>
+            <div style="color: var(--primary); font-weight: 600; margin-top: 10px;" id="quoteAuthor">- Mark Twain</div>
+        </div>
+    </div>
+
+    <!-- Goals List -->
+    <div id="goals" class="screen">
+        <div style="margin-bottom: 20px;">
+            <h2 style="font-size: 1.3rem; margin-bottom: 4px;">My Goals</h2>
+            <div style="color: var(--text-light); font-size: 0.9rem;">Tap on a goal to view steps</div>
+        </div>
+        
+        <div class="goals-grid" id="goalsList">
+            <!-- Goals will be loaded here -->
+        </div>
+
+        <button class="fab" id="addGoalBtn">
+            <i class="fas fa-plus"></i>
+        </button>
+    </div>
+
+    <!-- Create/Edit Goal -->
+    <div id="goalForm" class="screen">
+        <div style="margin-bottom: 20px;">
+            <h2 id="formTitle" style="font-size: 1.3rem;">Create New Goal</h2>
+        </div>
+
+        <div class="form-card">
+            <div class="form-group">
+                <label class="form-label">Goal Title *</label>
+                <input type="text" id="goalTitle" class="form-input" placeholder="e.g., Learn Spanish">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Goal Reason (Optional)</label>
+                <textarea id="goalReason" class="form-input" rows="3" placeholder="Why is this important to you?"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Goal Color</label>
+                <div class="color-options">
+                    <div class="color-option selected" style="background: #4A6FFF;" data-color="#4A6FFF"></div>
+                    <div class="color-option" style="background: #10B981;" data-color="#10B981"></div>
+                    <div class="color-option" style="background: #F59E0B;" data-color="#F59E0B"></div>
+                    <div class="color-option" style="background: #EF4444;" data-color="#EF4444"></div>
+                    <div class="color-option" style="background: #8B5CF6;" data-color="#8B5CF6"></div>
+                    <div class="color-option" style="background: #06B6D4;" data-color="#06B6D4"></div>
+                </div>
+            </div>
+
+            <button class="btn" id="saveGoalBtn">
+                <i class="fas fa-save"></i> Save Goal
+            </button>
+            <button class="btn btn-secondary" id="cancelGoalBtn">
+                Cancel
+            </button>
+        </div>
+    </div>
+
+    <!-- Goal Detail (Steps) -->
+    <div id="goalDetail" class="screen">
+        <!-- Will be loaded dynamically -->
+    </div>
+
+    <!-- Today View -->
+    <div id="today" class="screen">
+        <div style="margin-bottom: 20px;">
+            <h2 style="font-size: 1.3rem;">Today's Focus</h2>
+            <div style="color: var(--text-light); font-size: 0.9rem;">Only show pending steps</div>
+        </div>
+
+        <div id="todaySteps">
+            <!-- Today's steps will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Progress -->
+    <div id="progress" class="screen">
+        <div style="margin-bottom: 20px;">
+            <h2 style="font-size: 1.3rem;">Progress</h2>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number" id="totalGoals">0</div>
+                <div class="stat-label">Total Goals</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="completedGoals">0</div>
+                <div class="stat-label">Completed Goals</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalStepsCompleted">0</div>
+                <div class="stat-label">Steps Completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="currentStreak">0</div>
+                <div class="stat-label">Day Streak</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings -->
+    <div id="settings" class="screen">
+        <div style="margin-bottom: 20px;">
+            <h2 style="font-size: 1.3rem;">Settings</h2>
+        </div>
+
+        <div class="settings-item" id="exportData">
+            <div>
+                <div style="font-weight: 600; margin-bottom: 4px;">Export Data</div>
+                <div style="font-size: 0.9rem; color: var(--text-light);">Download your data as JSON</div>
+            </div>
+            <i class="fas fa-download" style="color: var(--primary);"></i>
+        </div>
+
+        <div class="settings-item" id="resetData">
+            <div>
+                <div style="font-weight: 600; margin-bottom: 4px;">Reset All Data</div>
+                <div style="font-size: 0.9rem; color: var(--text-light);">Delete all goals and steps</div>
+            </div>
+            <i class="fas fa-trash-alt" style="color: var(--danger);"></i>
+        </div>
+
+        <div class="settings-item">
+            <div>
+                <div style="font-weight: 600; margin-bottom: 4px;">App Version</div>
+                <div style="font-size: 0.9rem; color: var(--text-light);">GoalFlow v1.0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step Editor -->
+    <div class="editor-overlay" id="editorOverlay">
+        <div class="editor">
+            <div class="editor-header">
+                <h3 style="font-size: 1.2rem;">Step Details</h3>
+                <button id="closeEditorBtn" style="background: none; border: none; font-size: 1.2rem; color: var(--text);">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <textarea class="editor-textarea" id="editorText" placeholder="Describe your step..."></textarea>
+            <button class="btn mt-2" id="saveStepBtn">
+                <i class="fas fa-save"></i> Save
+            </button>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <h3 style="font-size: 1.2rem; margin-bottom: 12px;" id="modalTitle">Confirm Action</h3>
+            <p style="color: var(--text-light); margin-bottom: 20px;" id="modalMessage">Are you sure?</p>
+            <div class="modal-actions">
+                <button class="btn btn-small btn-secondary" id="modalCancelBtn">Cancel</button>
+                <button class="btn btn-small btn-danger" id="modalConfirmBtn">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Success!</span>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <button class="nav-btn active" data-screen="dashboard">
+            <i class="fas fa-home"></i>
+            <span>Home</span>
+        </button>
+        <button class="nav-btn" data-screen="goals">
+            <i class="fas fa-bullseye"></i>
+            <span>Goals</span>
+        </button>
+        <button class="nav-btn" data-screen="today">
+            <i class="fas fa-calendar-day"></i>
+            <span>Today</span>
+        </button>
+        <button class="nav-btn" data-screen="progress">
+            <i class="fas fa-chart-line"></i>
+            <span>Progress</span>
+        </button>
+        <button class="nav-btn" data-screen="settings">
+            <i class="fas fa-cog"></i>
+            <span>Settings</span>
+        </button>
+    </div>
+
+    <script>
+        // App State
+        const state = {
+            goals: [],
+            currentGoalId: null,
+            currentStepId: null,
+            editingGoalId: null,
+            activeScreen: 'dashboard'
+        };
+
+        // Quotes
+        const quotes = [
+            { text: "The secret of getting ahead is getting started.", author: "Mark Twain" },
+            { text: "Don't watch the clock; do what it does. Keep going.", author: "Sam Levenson" },
+            { text: "The future depends on what you do today.", author: "Mahatma Gandhi" },
+            { text: "It always seems impossible until it's done.", author: "Nelson Mandela" },
+            { text: "You don't have to be great to start, but you have to start to be great.", author: "Zig Ziglar" },
+            { text: "Small steps every day lead to big results over time.", author: "Unknown" }
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            setupEventListeners();
+            updateDashboard();
+            renderGoals();
+            updateProgress();
+            
+            updateGreeting();
+            updateDate();
+            
+            // Check for saved theme
+            if (localStorage.getItem('theme') === 'dark') {
+                enableDarkMode();
+            }
+        });
+
+        // Load data
+        function loadData() {
+            const saved = localStorage.getItem('goals');
+            if (saved) {
+                state.goals = JSON.parse(saved);
+            }
+        }
+
+        // Save data
+        function saveData() {
+            localStorage.setItem('goals', JSON.stringify(state.goals));
+        }
+
+        // Event listeners
+        function setupEventListeners() {
+            // Navigation
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const screen = btn.dataset.screen;
+                    switchScreen(screen);
+                    
+                    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                });
+            });
+
+            // Theme toggle
+            document.getElementById('themeToggle').addEventListener('change', toggleTheme);
+
+            // Goal buttons
+            document.getElementById('createGoalBtn').addEventListener('click', () => openGoalForm());
+            document.getElementById('addGoalBtn').addEventListener('click', () => openGoalForm());
+            document.getElementById('saveGoalBtn').addEventListener('click', saveGoal);
+            document.getElementById('cancelGoalBtn').addEventListener('click', () => switchScreen('goals'));
+
+            // Color options
+            document.querySelectorAll('.color-option').forEach(option => {
+                option.addEventListener('click', () => {
+                    document.querySelectorAll('.color-option').forEach(o => o.classList.remove('selected'));
+                    option.classList.add('selected');
+                });
+            });
+
+            // Step editor
+            document.getElementById('closeEditorBtn').addEventListener('click', closeEditor);
+            document.getElementById('saveStepBtn').addEventListener('click', saveStep);
+
+            // Modal
+            document.getElementById('modalCancelBtn').addEventListener('click', closeModal);
+            
+            // Settings
+            document.getElementById('exportData').addEventListener('click', exportData);
+            document.getElementById('resetData').addEventListener('click', confirmReset);
+
+            // Editor auto-save
+            document.getElementById('editorText').addEventListener('input', autoSaveStep);
+        }
+
+        // Switch screens
+        function switchScreen(screenName) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenName).classList.add('active');
+            state.activeScreen = screenName;
+
+            if (screenName === 'dashboard') updateDashboard();
+            else if (screenName === 'goals') renderGoals();
+            else if (screenName === 'today') renderToday();
+            else if (screenName === 'progress') updateProgress();
+        }
+
+        // Update greeting
+        function updateGreeting() {
+            const hour = new Date().getHours();
+            let greeting = 'Good Morning';
+            if (hour >= 12 && hour < 18) greeting = 'Good Afternoon';
+            else if (hour >= 18) greeting = 'Good Evening';
+            
+            document.getElementById('greeting').textContent = greeting;
+            
+            // Random quote
+            const quote = quotes[Math.floor(Math.random() * quotes.length)];
+            document.getElementById('motivationalQuote').textContent = `"${quote.text}"`;
+            document.getElementById('quoteAuthor').textContent = `- ${quote.author}`;
+        }
+
+        // Update date
+        function updateDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', options);
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            if (state.goals.length === 0) {
+                document.getElementById('focusGoal').innerHTML = `
+                    <div class="goal-title">Welcome to GoalFlow</div>
+                    <div style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 16px;">
+                        Create your first goal to get started
+                    </div>
+                `;
+                document.getElementById('overallProgress').textContent = '0%';
+                document.getElementById('progressFill').style.width = '0%';
+                return;
+            }
+
+            const activeGoals = state.goals.filter(g => g.status !== 'completed');
+            if (activeGoals.length > 0) {
+                const goal = activeGoals[0];
+                const completed = goal.steps.filter(s => s.completed).length;
+                const total = goal.steps.length;
+                const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+                document.getElementById('focusGoal').innerHTML = `
+                    <div class="goal-title">${goal.title}</div>
+                    <div style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 16px;">
+                        ${total - completed} steps remaining
+                    </div>
+                `;
+                document.getElementById('overallProgress').textContent = `${progress}%`;
+                document.getElementById('progressFill').style.width = `${progress}%`;
+            }
+        }
+
+        // Render goals list
+        function renderGoals() {
+            const container = document.getElementById('goalsList');
+            
+            if (state.goals.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-bullseye"></i>
+                        <div style="font-size: 1.1rem; margin: 12px 0; color: var(--text);">No goals yet</div>
+                        <div style="margin-bottom: 20px;">Create your first goal to get started</div>
+                        <button class="btn btn-small" id="createFirstGoalBtn">
+                            <i class="fas fa-plus"></i> Create First Goal
+                        </button>
+                    </div>
+                `;
+                document.getElementById('createFirstGoalBtn').addEventListener('click', () => openGoalForm());
+                return;
+            }
+
+            container.innerHTML = state.goals.map(goal => {
+                const completed = goal.steps.filter(s => s.completed).length;
+                const total = goal.steps.length;
+                const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
+                const status = goal.status || 'active';
+
+                return `
+                    <div class="goal-card" data-id="${goal.id}">
+                        <div class="goal-header">
+                            <div style="flex: 1;">
+                                <div class="goal-title">${goal.title}</div>
+                                <div class="goal-reason">${goal.reason || 'No reason provided'}</div>
+                            </div>
+                            <div class="goal-status ${status === 'completed' ? 'completed-status' : 'active-status'}">
+                                ${status === 'completed' ? 'Completed' : 'Active'}
+                            </div>
+                        </div>
+                        <div style="color: var(--text-light); font-size: 0.9rem;">
+                            ${completed}/${total} steps • ${progress}% complete
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--text-light); margin-top: 12px;">
+                            Tap to view steps
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Add click handlers
+            document.querySelectorAll('.goal-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const goalId = card.dataset.id;
+                    openGoalDetail(goalId);
+                });
+            });
+        }
+
+        // Open goal form
+        function openGoalForm(goalId = null) {
+            if (goalId) {
+                const goal = state.goals.find(g => g.id === goalId);
+                if (goal) {
+                    document.getElementById('formTitle').textContent = 'Edit Goal';
+                    document.getElementById('goalTitle').value = goal.title;
+                    document.getElementById('goalReason').value = goal.reason || '';
+                    
+                    document.querySelectorAll('.color-option').forEach(option => {
+                        option.classList.remove('selected');
+                        if (option.dataset.color === goal.color) {
+                            option.classList.add('selected');
+                        }
+                    });
+                    
+                    state.editingGoalId = goalId;
+                }
+            } else {
+                document.getElementById('formTitle').textContent = 'Create New Goal';
+                document.getElementById('goalTitle').value = '';
+                document.getElementById('goalReason').value = '';
+                state.editingGoalId = null;
+            }
+            
+            switchScreen('goalForm');
+        }
+
+        // Save goal
+        function saveGoal() {
+            const title = document.getElementById('goalTitle').value.trim();
+            const reason = document.getElementById('goalReason').value.trim();
+            const color = document.querySelector('.color-option.selected').dataset.color;
+
+            if (!title) {
+                showToast('Please enter a goal title');
+                return;
+            }
+
+            if (state.editingGoalId) {
+                const index = state.goals.findIndex(g => g.id === state.editingGoalId);
+                if (index !== -1) {
+                    state.goals[index].title = title;
+                    state.goals[index].reason = reason;
+                    state.goals[index].color = color;
+                }
+            } else {
+                const goal = {
+                    id: 'goal_' + Date.now(),
+                    title,
+                    reason,
+                    color,
+                    status: 'active',
+                    createdAt: new Date().toISOString(),
+                    steps: []
+                };
+                state.goals.unshift(goal);
+            }
+
+            saveData();
+            renderGoals();
+            updateDashboard();
+            switchScreen('goals');
+            showToast(state.editingGoalId ? 'Goal updated' : 'Goal created');
+        }
+
+        // Open goal detail (steps)
+        function openGoalDetail(goalId) {
+            const goal = state.goals.find(g => g.id === goalId);
+            if (!goal) return;
+
+            state.currentGoalId = goalId;
+
+            const completed = goal.steps.filter(s => s.completed).length;
+            const total = goal.steps.length;
+            const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+            const html = `
+                <div style="margin-bottom: 24px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                        <div>
+                            <h2 style="font-size: 1.3rem; margin-bottom: 4px;">${goal.title}</h2>
+                            <div style="color: var(--text-light); font-size: 0.9rem;">${goal.reason || 'No reason provided'}</div>
+                        </div>
+                        <button id="backBtn" style="background: none; border: none; font-size: 1.2rem; color: var(--text);">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                    </div>
+
+                    <div style="background: var(--bg-light); border-radius: var(--radius); padding: 16px; margin-bottom: 20px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                            <span>Progress</span>
+                            <span>${progress}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${progress}%"></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-around; margin-top: 16px;">
+                            <div style="text-align: center;">
+                                <div style="font-size: 1.5rem; font-weight: 700;">${total}</div>
+                                <div style="font-size: 0.8rem; color: var(--text-light);">Total Steps</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 1.5rem; font-weight: 700; color: var(--success);">${completed}</div>
+                                <div style="font-size: 0.8rem; color: var(--text-light);">Completed</div>
+                            </div>
+                            <div style="text-align: center;">
+                                <div style="font-size: 1.5rem; font-weight: 700; color: var(--warning);">${total - completed}</div>
+                                <div style="font-size: 0.8rem; color: var(--text-light);">Pending</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3 style="font-size: 1.1rem;">Steps</h3>
+                        <button id="addStepBtn" class="btn btn-small">
+                            <i class="fas fa-plus"></i> Add Step
+                        </button>
+                    </div>
+
+                    <div id="stepsContainer">
+                        ${goal.steps.length === 0 ? `
+                            <div class="empty-state">
+                                <i class="fas fa-tasks"></i>
+                                <div style="font-size: 1rem; margin: 12px 0; color: var(--text);">No steps yet</div>
+                                <div>Break down your goal into actionable steps</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+
+            const screen = document.getElementById('goalDetail');
+            screen.innerHTML = html;
+            switchScreen('goalDetail');
+
+            // Add event listeners
+            document.getElementById('backBtn').addEventListener('click', () => switchScreen('goals'));
+            document.getElementById('addStepBtn').addEventListener('click', addStep);
+
+            // Render steps if any
+            if (goal.steps.length > 0) {
+                renderSteps(goal);
+            }
+        }
+
+        // Render steps
+        function renderSteps(goal) {
+            const container = document.getElementById('stepsContainer');
+            container.innerHTML = goal.steps.map((step, index) => `
+                <div class="step-item" data-id="${step.id}">
+                    <input type="checkbox" class="step-checkbox" ${step.completed ? 'checked' : ''}>
+                    <div class="step-content">
+                        <div class="step-title">Step ${index + 1}: ${step.title}</div>
+                        ${step.description ? `<div style="color: var(--text-light); font-size: 0.9rem; margin-top: 4px;">${step.description}</div>` : ''}
+                        <div class="step-actions mt-1">
+                            <button class="step-btn edit-step">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="step-btn delete-step">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Add event listeners
+            document.querySelectorAll('.step-checkbox').forEach((checkbox, index) => {
+                checkbox.addEventListener('change', () => {
+                    toggleStep(goal.steps[index].id, checkbox.checked);
+                });
+            });
+
+            document.querySelectorAll('.edit-step').forEach((btn, index) => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    editStep(goal.steps[index].id);
+                });
+            });
+
+            document.querySelectorAll('.delete-step').forEach((btn, index) => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    deleteStep(goal.steps[index].id);
+                });
+            });
+        }
+
+        // Add step
+        function addStep() {
+            if (!state.currentGoalId) return;
+
+            const goalIndex = state.goals.findIndex(g => g.id === state.currentGoalId);
+            if (goalIndex === -1) return;
+
+            const step = {
+                id: 'step_' + Date.now(),
+                title: `Step ${state.goals[goalIndex].steps.length + 1}`,
+                description: '',
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+
+            state.goals[goalIndex].steps.push(step);
+            saveData();
+            openGoalDetail(state.currentGoalId);
+            
+            // Auto open editor
+            setTimeout(() => editStep(step.id), 100);
+        }
+
+        // Edit step
+        function editStep(stepId) {
+            if (!state.currentGoalId) return;
+
+            const goal = state.goals.find(g => g.id === state.currentGoalId);
+            if (!goal) return;
+
+            const step = goal.steps.find(s => s.id === stepId);
+            if (!step) return;
+
+            state.currentStepId = stepId;
+            document.getElementById('editorText').value = step.description || '';
+            document.getElementById('editorOverlay').classList.add('active');
+        }
+
+        // Save step
+        function saveStep() {
+            if (!state.currentGoalId || !state.currentStepId) return;
+
+            const goalIndex = state.goals.findIndex(g => g.id === state.currentGoalId);
+            if (goalIndex === -1) return;
+
+            const stepIndex = state.goals[goalIndex].steps.findIndex(s => s.id === state.currentStepId);
+            if (stepIndex === -1) return;
+
+            state.goals[goalIndex].steps[stepIndex].description = document.getElementById('editorText').value.trim();
+            saveData();
+            closeEditor();
+            openGoalDetail(state.currentGoalId);
+            showToast('Step saved');
+        }
+
+        // Auto-save step
+        function autoSaveStep() {
+            if (!state.currentGoalId || !state.currentStepId) return;
+
+            const goalIndex = state.goals.findIndex(g => g.id === state.currentGoalId);
+            if (goalIndex === -1) return;
+
+            const stepIndex = state.goals[goalIndex].steps.findIndex(s => s.id === state.currentStepId);
+            if (stepIndex === -1) return;
+
+            state.goals[goalIndex].steps[stepIndex].description = document.getElementById('editorText').value;
+            
+            clearTimeout(window.autoSaveTimeout);
+            window.autoSaveTimeout = setTimeout(() => {
+                saveData();
+            }, 1000);
+        }
+
+        // Toggle step completion
+        function toggleStep(stepId, completed) {
+            if (!state.currentGoalId) return;
+
+            const goalIndex = state.goals.findIndex(g => g.id === state.currentGoalId);
+            if (goalIndex === -1) return;
+
+            const stepIndex = state.goals[goalIndex].steps.findIndex(s => s.id === stepId);
+            if (stepIndex === -1) return;
+
+            state.goals[goalIndex].steps[stepIndex].completed = completed;
+            saveData();
+            
+            // Update streak if completed
+            if (completed) {
+                updateStreak();
+            }
+            
+            openGoalDetail(state.currentGoalId);
+            updateDashboard();
+            updateProgress();
+        }
+
+        // Delete step
+        function deleteStep(stepId) {
+            showModal(
+                'Delete Step',
+                'Are you sure you want to delete this step?',
+                () => {
+                    if (!state.currentGoalId) return;
+
+                    const goalIndex = state.goals.findIndex(g => g.id === state.currentGoalId);
+                    if (goalIndex === -1) return;
+
+                    state.goals[goalIndex].steps = state.goals[goalIndex].steps.filter(s => s.id !== stepId);
+                    saveData();
+                    openGoalDetail(state.currentGoalId);
+                    showToast('Step deleted');
+                }
+            );
+        }
+
+        // Close editor
+        function closeEditor() {
+            document.getElementById('editorOverlay').classList.remove('active');
+            state.currentStepId = null;
+        }
+
+        // Render today view
+        function renderToday() {
+            const container = document.getElementById('todaySteps');
+            
+            const pendingSteps = [];
+            state.goals.forEach(goal => {
+                if (goal.status !== 'completed') {
+                    goal.steps.forEach(step => {
+                        if (!step.completed) {
+                            pendingSteps.push({ goal, step });
+                        }
+                    });
+                }
+            });
+
+            if (pendingSteps.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-check-circle"></i>
+                        <div style="font-size: 1.1rem; margin: 12px 0; color: var(--text);">No steps for today</div>
+                        <div>Great job! All steps are completed</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = pendingSteps.map(item => `
+                <div class="today-step" data-step-id="${item.step.id}">
+                    <div class="today-goal">
+                        <i class="fas fa-bullseye"></i> ${item.goal.title}
+                    </div>
+                    <div style="font-weight: 500; margin-bottom: 8px;">${item.step.title}</div>
+                    ${item.step.description ? `<div style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 12px;">${item.step.description}</div>` : ''}
+                    <button class="btn btn-small" data-step-id="${item.step.id}" style="width: 100%;">
+                        <i class="fas fa-check"></i> Mark as Done
+                    </button>
+                </div>
+            `).join('');
+
+            // Add click handlers
+            document.querySelectorAll('.today-step button').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const stepId = btn.dataset.stepId;
+                    markStepDone(stepId);
+                });
+            });
+        }
+
+        // Mark step as done from today view
+        function markStepDone(stepId) {
+            for (const goal of state.goals) {
+                const stepIndex = goal.steps.findIndex(s => s.id === stepId);
+                if (stepIndex !== -1) {
+                    goal.steps[stepIndex].completed = true;
+                    saveData();
+                    updateStreak();
+                    renderToday();
+                    updateDashboard();
+                    updateProgress();
+                    showToast('Step completed!');
+                    return;
+                }
+            }
+        }
+
+        // Update progress stats
+        function updateProgress() {
+            const totalGoals = state.goals.length;
+            const completedGoals = state.goals.filter(g => g.status === 'completed').length;
+            
+            let totalStepsCompleted = 0;
+            state.goals.forEach(g => {
+                totalStepsCompleted += g.steps.filter(s => s.completed).length;
+            });
+
+            const streakData = JSON.parse(localStorage.getItem('streak') || '{"current":0,"lastDate":null}');
+            const currentStreak = streakData.current || 0;
+
+            document.getElementById('totalGoals').textContent = totalGoals;
+            document.getElementById('completedGoals').textContent = completedGoals;
+            document.getElementById('totalStepsCompleted').textContent = totalStepsCompleted;
+            document.getElementById('currentStreak').textContent = currentStreak;
+        }
+
+        // Update streak
+        function updateStreak() {
+            const today = new Date().toDateString();
+            const streakData = JSON.parse(localStorage.getItem('streak') || '{"current":0,"lastDate":null}');
+            
+            if (streakData.lastDate === today) return;
+            
+            const lastDate = streakData.lastDate ? new Date(streakData.lastDate) : null;
+            const diffDays = lastDate ? Math.floor((new Date() - lastDate) / (1000 * 60 * 60 * 24)) : null;
+            
+            if (!lastDate || diffDays === 1) {
+                streakData.current = (streakData.current || 0) + 1;
+            } else if (diffDays > 1) {
+                streakData.current = 1;
+            }
+            
+            streakData.lastDate = today;
+            localStorage.setItem('streak', JSON.stringify(streakData));
+        }
+
+        // Toggle theme
+        function toggleTheme() {
+            const isDark = document.body.classList.toggle('dark-mode');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            
+            const toggle = document.querySelector('#themeToggle + div > div');
+            toggle.style.transform = isDark ? 'translateX(16px)' : 'translateX(2px)';
+        }
+
+        // Enable dark mode
+        function enableDarkMode() {
+            document.body.classList.add('dark-mode');
+            const toggle = document.querySelector('#themeToggle + div > div');
+            toggle.style.transform = 'translateX(16px)';
+            document.getElementById('themeToggle').checked = true;
+        }
+
+        // Export data
+        function exportData() {
+            const data = {
+                goals: state.goals,
+                exportedAt: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `goalflow-export-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast('Data exported successfully');
+        }
+
+        // Confirm reset
+        function confirmReset() {
+            showModal(
+                'Reset All Data',
+                'This will delete all goals and steps. This action cannot be undone.',
+                () => {
+                    state.goals = [];
+                    localStorage.removeItem('goals');
+                    saveData();
+                    renderGoals();
+                    updateDashboard();
+                    updateProgress();
+                    showToast('All data reset');
+                    switchScreen('dashboard');
+                }
+            );
+        }
+
+        // Show modal
+        function showModal(title, message, onConfirm) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+            document.getElementById('modalOverlay').classList.add('active');
+            
+            const confirmBtn = document.getElementById('modalConfirmBtn');
+            confirmBtn.onclick = () => {
+                closeModal();
+                onConfirm();
+            };
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        // Show toast
+        function showToast(message) {
+            document.getElementById('toastMessage').textContent = message;
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
